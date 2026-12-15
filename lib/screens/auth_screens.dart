@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import '../services/auth_service.dart';
+import '../services/prefs_service.dart';
 import '../spacing.dart';
 import '../theme.dart';
 
@@ -51,7 +53,8 @@ class AuthFlow extends StatefulWidget {
 
 class _AuthFlowState extends State<AuthFlow> {
   _AuthPage page = _AuthPage.login;
-  String prefillEmail = '';
+  // Starts with the email of the last user who logged in on this device.
+  late String prefillEmail = context.read<PrefsService>().lastEmail ?? '';
 
   void go(_AuthPage p, {String? email}) => setState(() {
         page = p;

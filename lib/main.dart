@@ -11,6 +11,7 @@ import 'screens/timer_screen.dart';
 import 'services/alert_service.dart';
 import 'services/auth_service.dart';
 import 'services/notification_service.dart';
+import 'services/prefs_service.dart';
 import 'spacing.dart';
 import 'state/data_store.dart';
 import 'state/timer_controller.dart';
@@ -34,10 +35,12 @@ Future<void> main() async {
 
   final notifications = NotificationService();
   await notifications.init();
+  final prefs = await PrefsService.load();
 
   runApp(MultiProvider(
     providers: [
       Provider<NotificationService>.value(value: notifications),
+      Provider<PrefsService>.value(value: prefs),
       Provider<AlertService>(
         create: (_) => AlertService(),
         dispose: (_, a) => a.dispose(),
@@ -113,6 +116,8 @@ class _SignedInState extends State<_SignedIn> {
   void initState() {
     super.initState();
     final notifs = context.read<NotificationService>();
+    // Remember who logged in, to fill in the email on the next log in.
+    context.read<PrefsService>().saveLastEmail(widget.user.email);
     timer.restore();
     notifs.requestPermission();
   }
