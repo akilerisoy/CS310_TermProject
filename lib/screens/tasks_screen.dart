@@ -182,12 +182,6 @@ class _TasksScreenState extends State<TasksScreen> {
                                   _subtitle(data, t),
                                   style: AppText.label,
                                 ),
-                                trailing: IconButton(
-                                  tooltip: 'Remove task',
-                                  icon: const Icon(Icons.delete_outline),
-                                  color: kInk,
-                                  onPressed: () => data.deleteTask(t.id),
-                                ),
                                 onTap: () =>
                                     TaskEditScreen.open(context, task: t),
                               ),
