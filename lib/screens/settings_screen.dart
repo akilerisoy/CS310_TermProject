@@ -176,32 +176,29 @@ class _Stepper extends StatelessWidget {
   }
 }
 
-/// Profile picture loaded from the network (initials avatar). Shows an icon
-/// while loading or when there is no internet connection.
 class _Avatar extends StatelessWidget {
   const _Avatar({required this.name});
   final String name;
 
-  static const double size = 44;
+  String get _initials {
+    final parts = name
+        .split('@')
+        .first
+        .split(RegExp(r'[\s._-]+'))
+        .where((p) => p.isNotEmpty);
+    return parts.take(2).map((p) => p[0].toUpperCase()).join();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final url = 'https://api.dicebear.com/9.x/initials/png'
-        '?seed=${Uri.encodeComponent(name)}&backgroundColor=3f3f3f';
-    const fallback = ColoredBox(
-      color: kTrack,
-      child: Center(child: Icon(Icons.person_outline, color: kInk)),
-    );
-    return ClipOval(
-      child: SizedBox.square(
-        dimension: size,
-        child: Image.network(
-          url,
-          fit: BoxFit.cover,
-          loadingBuilder: (context, child, progress) => progress == null ? child : fallback,
-          errorBuilder: (context, error, stack) => fallback,
-        ),
-      ),
+    final initials = _initials;
+    return CircleAvatar(
+      radius: 22,
+      backgroundColor: kInk,
+      foregroundColor: Colors.white,
+      child: initials.isEmpty
+          ? const Icon(Icons.person_outline)
+          : Text(initials, style: const TextStyle(fontWeight: FontWeight.w700)),
     );
   }
 }
