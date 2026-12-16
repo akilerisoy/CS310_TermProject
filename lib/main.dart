@@ -151,7 +151,8 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell> {
-  int index = 0;
+  late int index =
+      context.read<PrefsService>().lastTab.clamp(0, _pages.length - 1);
 
   static const _pages = <Widget>[
     TimerScreen(),
@@ -198,7 +199,10 @@ class _HomeShellState extends State<HomeShell> {
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: index,
-        onDestinationSelected: (i) => setState(() => index = i),
+        onDestinationSelected: (i) {
+          setState(() => index = i);
+          context.read<PrefsService>().saveLastTab(i);
+        },
         destinations: const [
           NavigationDestination(icon: Icon(Icons.timer_outlined), label: 'Timer'),
           NavigationDestination(icon: Icon(Icons.checklist), label: 'Tasks'),

@@ -42,4 +42,10 @@ class PrefsService {
 
   Future<void> saveSettings(String uid, AppSettings s) =>
       _prefs.setString(_settingsKey(uid), jsonEncode(s.toMap()));
+
+  static const _lastTabKey = 'last_tab';
+
+  int get lastTab => _prefs.getInt(_lastTabKey) ?? 0;
+
+  Future<void> saveLastTab(int i) => _prefs.setInt(_lastTabKey, i);
 }
