@@ -105,6 +105,7 @@ class _SignedInState extends State<_SignedIn> {
     name: widget.user.name,
     email: widget.user.email,
     demo: context.read<AuthService>().demo,
+    prefs: context.read<PrefsService>(),
   );
   late final TimerController timer = TimerController(
     data: data,

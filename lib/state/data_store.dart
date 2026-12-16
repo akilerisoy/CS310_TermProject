@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 import '../models/models.dart';
+import '../services/prefs_service.dart';
 
 /// Live copy of the signed-in user's Firestore data:
 /// users/{uid}  (profile + settings), users/{uid}/tasks, users/{uid}/sessions.
@@ -15,13 +16,16 @@ class DataStore extends ChangeNotifier {
   final String name;
   final String email;
   final bool demo;
+  final PrefsService? prefs;
 
   DataStore({
     required this.uid,
     required this.name,
     required this.email,
     this.demo = false,
+    this.prefs,
   }) {
+    settings = prefs?.settingsOf(uid) ?? const AppSettings();
     if (demo) {
       _loadPlaceholders();
     } else {
@@ -54,6 +58,7 @@ class DataStore extends ChangeNotifier {
 
     _subs.add(_userDoc.snapshots().listen((s) {
       settings = AppSettings.fromMap(s.data()?['settings'] as Map<String, dynamic>?);
+      prefs?.saveSettings(uid, settings);
       loaded = true;
       notifyListeners();
     }, onError: onError));
@@ -190,6 +195,7 @@ class DataStore extends ChangeNotifier {
   Future<void> saveSettings(AppSettings s) {
     settings = s; // optimistic, the snapshot confirms it
     notifyListeners();
+    prefs?.saveSettings(uid, s);
     if (demo) return Future.value();
     return _userDoc.set({'settings': s.toMap()}, SetOptions(merge: true));
   }
