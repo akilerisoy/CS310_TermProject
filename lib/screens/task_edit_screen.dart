@@ -43,21 +43,6 @@ class _TaskEditScreenState extends State<TaskEditScreen> {
       setState(() => titleError = 'Title is required.');
       return;
     }
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(isEdit ? 'Save changes?' : 'Add this task?'),
-        content: Text('"${title.text.trim()}"'
-            '${done ? ' will be marked as done.' : ' will be in your to do list.'}'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(isEdit ? 'Save' : 'Add')),
-        ],
-      ),
-    );
-    if (ok != true || !mounted) return;
     setState(() => saving = true);
     final data = context.read<DataStore>();
     final nav = Navigator.of(context);
