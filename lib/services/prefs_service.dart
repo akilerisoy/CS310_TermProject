@@ -1,4 +1,8 @@
+import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../models/models.dart';
 
 /// Small values kept on this device with SharedPreferences.
 ///
@@ -23,4 +27,19 @@ class PrefsService {
     if (e.isEmpty) return Future.value();
     return _prefs.setString(_lastEmailKey, e);
   }
+
+  String _settingsKey(String uid) => 'settings_$uid';
+
+  AppSettings? settingsOf(String uid) {
+    final raw = _prefs.getString(_settingsKey(uid));
+    if (raw == null) return null;
+    try {
+      return AppSettings.fromMap(jsonDecode(raw) as Map<String, dynamic>);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveSettings(String uid, AppSettings s) =>
+      _prefs.setString(_settingsKey(uid), jsonEncode(s.toMap()));
 }
