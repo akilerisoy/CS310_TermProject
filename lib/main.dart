@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -151,8 +153,28 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell> {
-  late int index =
-      context.read<PrefsService>().lastTab.clamp(0, _pages.length - 1);
+  late final _notifications = context.read<NotificationService>();
+  late int index = _notifications.takeLaunchTap()
+      ? 0
+      : context.read<PrefsService>().lastTab.clamp(0, _pages.length - 1);
+  StreamSubscription<void>? _tapSub;
+
+  @override
+  void initState() {
+    super.initState();
+    _tapSub = _notifications.taps.listen((_) => _select(0));
+  }
+
+  @override
+  void dispose() {
+    _tapSub?.cancel();
+    super.dispose();
+  }
+
+  void _select(int i) {
+    setState(() => index = i);
+    context.read<PrefsService>().saveLastTab(i);
+  }
 
   static const _pages = <Widget>[
     TimerScreen(),
@@ -199,10 +221,7 @@ class _HomeShellState extends State<HomeShell> {
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: index,
-        onDestinationSelected: (i) {
-          setState(() => index = i);
-          context.read<PrefsService>().saveLastTab(i);
-        },
+        onDestinationSelected: _select,
         destinations: const [
           NavigationDestination(icon: Icon(Icons.timer_outlined), label: 'Timer'),
           NavigationDestination(icon: Icon(Icons.checklist), label: 'Tasks'),
