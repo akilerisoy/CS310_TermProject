@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
@@ -11,8 +13,17 @@ class NotificationService {
       FlutterLocalNotificationsPlugin();
   bool _ready = false;
 
-  /// Called when the user taps a notification (the timer is the home screen,
-  /// so simply opening the app is enough).
+  final _taps = StreamController<void>.broadcast();
+  Stream<void> get taps => _taps.stream;
+
+  bool _launchedByTap = false;
+
+  bool takeLaunchTap() {
+    final v = _launchedByTap;
+    _launchedByTap = false;
+    return v;
+  }
+
   Future<void> init() async {
     try {
       tzdata.initializeTimeZones();
@@ -25,7 +36,10 @@ class NotificationService {
             requestSoundPermission: false,
           ),
         ),
+        onDidReceiveNotificationResponse: (_) => _taps.add(null),
       );
+      final launch = await _plugin.getNotificationAppLaunchDetails();
+      _launchedByTap = launch?.didNotificationLaunchApp ?? false;
       _ready = true;
     } catch (_) {
       _ready = false;
