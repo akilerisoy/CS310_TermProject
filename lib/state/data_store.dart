@@ -25,7 +25,9 @@ class DataStore extends ChangeNotifier {
     this.demo = false,
     this.prefs,
   }) {
-    settings = prefs?.settingsOf(uid) ?? const AppSettings();
+    final cached = prefs?.settingsOf(uid);
+    settings = cached ?? const AppSettings();
+    loaded = cached != null;
     if (demo) {
       _loadPlaceholders();
     } else {

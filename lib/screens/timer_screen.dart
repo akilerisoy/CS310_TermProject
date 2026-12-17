@@ -7,6 +7,7 @@ import '../spacing.dart';
 import '../state/data_store.dart';
 import '../state/timer_controller.dart';
 import '../theme.dart';
+import '../widgets/load_states.dart';
 import 'task_edit_screen.dart';
 
 /// S5 Timer and S6 Timer on a break (same screen, different phase).
@@ -18,6 +19,15 @@ class TimerScreen extends StatelessWidget {
     final t = context.watch<TimerController>();
     final data = context.watch<DataStore>();
     final task = data.taskById(t.taskId);
+
+    if (!data.loaded) {
+      return SafeArea(
+        child: data.error != null
+            ? const LoadErrorView(
+                message: 'Could not load your settings. Check your internet connection.')
+            : const LoadingView(message: 'Loading your timer...'),
+      );
+    }
 
     return SafeArea(
       child: LayoutBuilder(builder: (context, box) {
