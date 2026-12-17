@@ -8,6 +8,7 @@ import '../spacing.dart';
 import '../state/data_store.dart';
 import '../state/timer_controller.dart';
 import '../theme.dart';
+import '../widgets/load_states.dart';
 
 /// S12 Settings.
 class SettingsScreen extends StatelessWidget {
@@ -29,74 +30,81 @@ class SettingsScreen extends StatelessWidget {
         children: [
           const Text('Settings',
               style: AppText.pageTitle),
-          section('Timer'),
-          _Stepper(
-            label: 'Focus',
-            value: s.focusMin,
-            unit: 'min',
-            min: 5,
-            max: 90,
-            step: 5,
-            onChanged: (v) => data.saveSettings(s.copyWith(focusMin: v)),
-          ),
-          _Stepper(
-            label: 'Short break',
-            value: s.shortBreakMin,
-            unit: 'min',
-            min: 1,
-            max: 30,
-            step: 1,
-            onChanged: (v) => data.saveSettings(s.copyWith(shortBreakMin: v)),
-          ),
-          _Stepper(
-            label: 'Long break',
-            value: s.longBreakMin,
-            unit: 'min',
-            min: 5,
-            max: 60,
-            step: 5,
-            onChanged: (v) => data.saveSettings(s.copyWith(longBreakMin: v)),
-          ),
-          _Stepper(
-            label: 'Long break after',
-            value: s.longBreakAfter,
-            unit: 'sessions',
-            min: 2,
-            max: 8,
-            step: 1,
-            onChanged: (v) => data.saveSettings(s.copyWith(longBreakAfter: v)),
-          ),
-          section('Sound and alerts'),
-          Row(children: [
-            const Text('Volume'),
-            const SizedBox(width: Spacing.lg),
-            const Icon(Icons.volume_down, size: 18, color: kMuted),
-            Expanded(
-              child: Slider(
-                value: s.volume,
-                onChanged: (v) => data.saveSettings(s.copyWith(volume: v)),
-                onChangeEnd: (v) => context.read<AlertService>().playSound(v),
-              ),
+          if (!data.loaded)
+            data.error != null
+                ? const LoadErrorView(
+                    message: 'Could not load your settings. Check your internet connection.')
+                : const LoadingView(message: 'Loading your settings...')
+          else ...[
+            section('Timer'),
+            _Stepper(
+              label: 'Focus',
+              value: s.focusMin,
+              unit: 'min',
+              min: 5,
+              max: 90,
+              step: 5,
+              onChanged: (v) => data.saveSettings(s.copyWith(focusMin: v)),
             ),
-          ]),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Vibration'),
-            value: s.vibration,
-            onChanged: (v) {
-              data.saveSettings(s.copyWith(vibration: v));
-              if (v) context.read<AlertService>().vibrate();
-            },
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Notifications'),
-            value: s.notifications,
-            onChanged: (v) {
-              data.saveSettings(s.copyWith(notifications: v));
-              if (v) context.read<NotificationService>().requestPermission();
-            },
-          ),
+            _Stepper(
+              label: 'Short break',
+              value: s.shortBreakMin,
+              unit: 'min',
+              min: 1,
+              max: 30,
+              step: 1,
+              onChanged: (v) => data.saveSettings(s.copyWith(shortBreakMin: v)),
+            ),
+            _Stepper(
+              label: 'Long break',
+              value: s.longBreakMin,
+              unit: 'min',
+              min: 5,
+              max: 60,
+              step: 5,
+              onChanged: (v) => data.saveSettings(s.copyWith(longBreakMin: v)),
+            ),
+            _Stepper(
+              label: 'Long break after',
+              value: s.longBreakAfter,
+              unit: 'sessions',
+              min: 2,
+              max: 8,
+              step: 1,
+              onChanged: (v) => data.saveSettings(s.copyWith(longBreakAfter: v)),
+            ),
+            section('Sound and alerts'),
+            Row(children: [
+              const Text('Volume'),
+              const SizedBox(width: Spacing.lg),
+              const Icon(Icons.volume_down, size: 18, color: kMuted),
+              Expanded(
+                child: Slider(
+                  value: s.volume,
+                  onChanged: (v) => data.saveSettings(s.copyWith(volume: v)),
+                  onChangeEnd: (v) => context.read<AlertService>().playSound(v),
+                ),
+              ),
+            ]),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Vibration'),
+              value: s.vibration,
+              onChanged: (v) {
+                data.saveSettings(s.copyWith(vibration: v));
+                if (v) context.read<AlertService>().vibrate();
+              },
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Notifications'),
+              value: s.notifications,
+              onChanged: (v) {
+                data.saveSettings(s.copyWith(notifications: v));
+                if (v) context.read<NotificationService>().requestPermission();
+              },
+            ),
+          ],
           section('Account'),
           Row(children: [
             _Avatar(name: data.name.isEmpty ? data.email : data.name),
