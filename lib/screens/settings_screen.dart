@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../models/models.dart';
 import '../services/alert_service.dart';
 import '../services/auth_service.dart';
 import '../services/notification_service.dart';
@@ -18,6 +19,16 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final data = context.watch<DataStore>();
     final s = data.settings;
+
+    void save(AppSettings next) {
+      final messenger = ScaffoldMessenger.of(context);
+      data.saveSettings(next).catchError((Object _) {
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(const SnackBar(
+              content: Text('Could not save your settings. Please try again.')));
+      });
+    }
 
     Widget section(String t) => Padding(
           padding: const EdgeInsets.only(top: 18, bottom: 4),
@@ -44,7 +55,7 @@ class SettingsScreen extends StatelessWidget {
               min: 5,
               max: 90,
               step: 5,
-              onChanged: (v) => data.saveSettings(s.copyWith(focusMin: v)),
+              onChanged: (v) => save(s.copyWith(focusMin: v)),
             ),
             _Stepper(
               label: 'Short break',
@@ -53,7 +64,7 @@ class SettingsScreen extends StatelessWidget {
               min: 1,
               max: 30,
               step: 1,
-              onChanged: (v) => data.saveSettings(s.copyWith(shortBreakMin: v)),
+              onChanged: (v) => save(s.copyWith(shortBreakMin: v)),
             ),
             _Stepper(
               label: 'Long break',
@@ -62,7 +73,7 @@ class SettingsScreen extends StatelessWidget {
               min: 5,
               max: 60,
               step: 5,
-              onChanged: (v) => data.saveSettings(s.copyWith(longBreakMin: v)),
+              onChanged: (v) => save(s.copyWith(longBreakMin: v)),
             ),
             _Stepper(
               label: 'Long break after',
@@ -71,7 +82,7 @@ class SettingsScreen extends StatelessWidget {
               min: 2,
               max: 8,
               step: 1,
-              onChanged: (v) => data.saveSettings(s.copyWith(longBreakAfter: v)),
+              onChanged: (v) => save(s.copyWith(longBreakAfter: v)),
             ),
             section('Sound and alerts'),
             Row(children: [
@@ -81,7 +92,7 @@ class SettingsScreen extends StatelessWidget {
               Expanded(
                 child: Slider(
                   value: s.volume,
-                  onChanged: (v) => data.saveSettings(s.copyWith(volume: v)),
+                  onChanged: (v) => save(s.copyWith(volume: v)),
                   onChangeEnd: (v) => context.read<AlertService>().playSound(v),
                 ),
               ),
@@ -91,7 +102,7 @@ class SettingsScreen extends StatelessWidget {
               title: const Text('Vibration'),
               value: s.vibration,
               onChanged: (v) {
-                data.saveSettings(s.copyWith(vibration: v));
+                save(s.copyWith(vibration: v));
                 if (v) context.read<AlertService>().vibrate();
               },
             ),
@@ -100,7 +111,7 @@ class SettingsScreen extends StatelessWidget {
               title: const Text('Notifications'),
               value: s.notifications,
               onChanged: (v) {
-                data.saveSettings(s.copyWith(notifications: v));
+                save(s.copyWith(notifications: v));
                 if (v) context.read<NotificationService>().requestPermission();
               },
             ),
