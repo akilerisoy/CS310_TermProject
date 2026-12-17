@@ -6,6 +6,7 @@ import '../models/models.dart';
 import '../spacing.dart';
 import '../state/data_store.dart';
 import '../theme.dart';
+import '../widgets/load_states.dart';
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -15,7 +16,28 @@ class StatsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sessions = context.watch<DataStore>().sessions;
+    final data = context.watch<DataStore>();
+    if (!data.sessionsLoaded) {
+      return SafeArea(
+        child: Padding(
+          padding: Spacing.pagePadding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Stats', style: AppText.pageTitle),
+              Expanded(
+                child: data.error != null
+                    ? const LoadErrorView(
+                        message:
+                            'Could not load your study history. Check your internet connection.')
+                    : const LoadingView(message: 'Loading your study history...'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    final sessions = data.sessions;
     final today = _day(DateTime.now());
     final monday = today.subtract(Duration(days: today.weekday - 1));
     final nextMonday = monday.add(const Duration(days: 7));

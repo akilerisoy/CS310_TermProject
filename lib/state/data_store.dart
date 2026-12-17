@@ -41,6 +41,8 @@ class DataStore extends ChangeNotifier {
   List<TaskItem> tasks = [];
   List<StudySession> sessions = [];
   bool loaded = false;
+  bool tasksLoaded = false;
+  bool sessionsLoaded = false;
   Object? error;
 
   DocumentReference<Map<String, dynamic>> get _userDoc =>
@@ -65,11 +67,13 @@ class DataStore extends ChangeNotifier {
 
     _subs.add(_tasks.orderBy('createdAt').snapshots().listen((s) {
       tasks = s.docs.map(TaskItem.fromDoc).toList();
+      tasksLoaded = true;
       notifyListeners();
     }, onError: onError));
 
     _subs.add(_sessions.orderBy('endedAt', descending: true).snapshots().listen((s) {
       sessions = s.docs.map(StudySession.fromDoc).toList();
+      sessionsLoaded = true;
       notifyListeners();
     }, onError: onError));
   }
@@ -89,6 +93,8 @@ class DataStore extends ChangeNotifier {
       StudySession(id: 's4', taskId: 'demo4', taskTitle: 'Prepare presentation slides', endedAt: now.subtract(const Duration(days: 2)), seconds: 50 * 60),
     ];
     loaded = true;
+    tasksLoaded = true;
+    sessionsLoaded = true;
   }
 
   int _nextId = 0;
