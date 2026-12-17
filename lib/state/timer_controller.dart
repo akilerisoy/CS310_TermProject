@@ -21,6 +21,8 @@ class TimerController extends ChangeNotifier with WidgetsBindingObserver {
     required this.notifications,
     required this.alerts,
   }) {
+    _phaseTotalSec = secondsFor(phase);
+    _remainingMs = _phaseTotalSec * 1000;
     WidgetsBinding.instance.addObserver(this);
     data.addListener(_onDataChanged);
     _ticker = Timer.periodic(const Duration(milliseconds: 250), (_) => _tick());
