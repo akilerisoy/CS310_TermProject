@@ -6,6 +6,7 @@ import '../spacing.dart';
 import '../state/data_store.dart';
 import '../state/timer_controller.dart';
 import '../theme.dart';
+import '../widgets/load_states.dart';
 import 'task_edit_screen.dart';
 
 /// S9 Tasks.
@@ -60,11 +61,19 @@ class _TasksScreenState extends State<TasksScreen> {
                   segments: [
                     ButtonSegment(
                       value: false,
-                      label: Text('To do ${data.todoTasks.length}'),
+                      label: Text(
+                        data.tasksLoaded
+                            ? 'To do ${data.todoTasks.length}'
+                            : 'To do',
+                      ),
                     ),
                     ButtonSegment(
                       value: true,
-                      label: Text('Done ${data.doneTasks.length}'),
+                      label: Text(
+                        data.tasksLoaded
+                            ? 'Done ${data.doneTasks.length}'
+                            : 'Done',
+                      ),
                     ),
                   ],
                   selected: {showDone},
@@ -73,7 +82,14 @@ class _TasksScreenState extends State<TasksScreen> {
               ),
               const SizedBox(height: Spacing.sm),
               Expanded(
-                child: list.isEmpty
+                child: !data.tasksLoaded
+                    ? data.error != null
+                        ? const LoadErrorView(
+                            message:
+                                'Could not load your tasks. Check your internet connection.',
+                          )
+                        : const LoadingView(message: 'Loading your tasks...')
+                    : list.isEmpty
                     ? Center(
                         child: Text(
                           showDone
